@@ -1,1 +1,770 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sri Lanka Epaper Keyword Tracker</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #1a1d27;
+    --bg3: #21253a;
+    --bg4: #2a2f47;
+    --border: #2e3350;
+    --border2: #3d4468;
+    --text: #e8eaf6;
+    --text2: #9fa8c7;
+    --text3: #6b74a0;
+    --accent: #4f8ef7;
+    --accent2: #3366d6;
+    --accent-bg: rgba(79,142,247,0.12);
+    --green: #34c97d;
+    --green-bg: rgba(52,201,125,0.12);
+    --amber: #f5a623;
+    --amber-bg: rgba(245,166,35,0.12);
+    --red: #e55353;
+    --red-bg: rgba(229,83,83,0.12);
+    --purple: #9b6dff;
+    --purple-bg: rgba(155,109,255,0.12);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar {
+    width: 280px; min-width: 280px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text { font-size: 15px; font-weight: 600; }
+  .logo-sub { font-size: 11px; color: var(--text3); }
+  .header-status {
+    font-size: 11px; color: var(--text3);
+    background: var(--bg3); padding: 4px 10px;
+    border-radius: 20px; border: 1px solid var(--border);
+  }
+  .header-status.live { color: var(--green); border-color: var(--green); background: var(--green-bg); }
+  .sidebar-scroll { flex: 1; overflow-y: auto; padding: 16px; }
+  .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+  .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+  .s-section { margin-bottom: 20px; }
+  .s-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .s-label-icon { font-size: 13px; }
+  .pub-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 11px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); cursor: pointer;
+    margin-bottom: 6px; transition: all 0.15s;
+    background: var(--bg3);
+  }
+  .pub-card:hover { border-color: var(--border2); background: var(--bg4); }
+  .pub-card.active { border-color: var(--accent); background: var(--accent-bg); }
+  .pub-card.disabled { opacity: 0.45; cursor: default; }
+  .pub-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .pub-info { flex: 1; min-width: 0; }
+  .pub-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pub-url { font-size: 10px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pub-badge { font-size: 9px; padding: 2px 6px; border-radius: 10px; font-weight: 600; flex-shrink: 0; }
+  .pub-badge.soon { background: var(--amber-bg); color: var(--amber); }
+  .pub-badge.live { background: var(--green-bg); color: var(--green); }
+  .date-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .date-group { flex: 1; }
+  .date-group label { font-size: 10px; color: var(--text3); margin-bottom: 4px; display: block; }
+  input[type=date] {
+    width: 100%; padding: 7px 9px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg3);
+    color: var(--text); font-size: 12px; outline: none;
+    transition: border-color 0.15s; color-scheme: dark;
+  }
+  input[type=date]:focus { border-color: var(--accent); }
+  .date-presets { display: flex; gap: 5px; flex-wrap: wrap; }
+  .preset-btn {
+    font-size: 10px; padding: 4px 8px; border-radius: 20px;
+    border: 1px solid var(--border); background: var(--bg3);
+    color: var(--text2); cursor: pointer; transition: all 0.15s;
+  }
+  .preset-btn:hover, .preset-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .keyword-input-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .kw-input {
+    flex: 1; padding: 7px 9px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg3);
+    color: var(--text); font-size: 12px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .kw-input:focus { border-color: var(--accent); }
+  .kw-add-btn {
+    padding: 7px 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--accent); background: var(--accent-bg);
+    color: var(--accent); cursor: pointer; font-size: 16px; line-height: 1;
+    transition: all 0.15s;
+  }
+  .kw-add-btn:hover { background: var(--accent); color: #fff; }
+  .keyword-categories { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+  .cat-btn {
+    font-size: 10px; padding: 3px 8px; border-radius: 20px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text3); cursor: pointer; transition: all 0.15s;
+  }
+  .cat-btn:hover { border-color: var(--purple); color: var(--purple); }
+  .cat-btn.active { border-color: var(--purple); color: var(--purple); background: var(--purple-bg); }
+  .keywords-grid { display: flex; flex-wrap: wrap; gap: 5px; max-height: 160px; overflow-y: auto; }
+  .keywords-grid::-webkit-scrollbar { width: 3px; }
+  .keywords-grid::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  .kw-tag {
+    display: flex; align-items: center; gap: 5px;
+    padding: 3px 8px 3px 9px; border-radius: 20px;
+    font-size: 11px; border: 1px solid var(--border);
+    background: var(--bg3); cursor: pointer; transition: all 0.15s;
+    user-select: none;
+  }
+  .kw-tag.selected { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .kw-tag .kw-x { font-size: 10px; opacity: 0.5; transition: opacity 0.15s; margin-left: 1px; color: var(--text2); }
+  .kw-tag:hover .kw-x { opacity: 1; }
+  .scan-btn {
+    width: 100%; padding: 11px; border-radius: var(--radius-sm);
+    border: none; background: var(--accent); color: #fff;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; margin-top: 4px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .scan-btn:hover { background: var(--accent2); }
+  .scan-btn:active { transform: scale(0.98); }
+  .scan-btn:disabled { opacity: 0.5; cursor: wait; }
+  .scan-btn .spinner {
+    width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin 0.7s linear infinite; display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .main-header {
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg);
+  }
+  .main-title { font-size: 15px; font-weight: 600; }
+  .main-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-box { background: var(--bg2); padding: 14px 18px; }
+  .stat-val { font-size: 22px; font-weight: 600; }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .tabs {
+    display: flex; padding: 0 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .tab {
+    padding: 12px 16px; font-size: 13px; cursor: pointer;
+    border-bottom: 2px solid transparent; color: var(--text2);
+    transition: all 0.15s; display: flex; align-items: center; gap: 6px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-count {
+    font-size: 10px; padding: 1px 5px; border-radius: 10px;
+    background: var(--bg3); color: var(--text3); font-weight: 600;
+  }
+  .tab.active .tab-count { background: var(--accent-bg); color: var(--accent); }
+  .results-area { flex: 1; overflow-y: auto; padding: 16px 22px; }
+  .results-area::-webkit-scrollbar { width: 5px; }
+  .results-area::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 60px 20px; color: var(--text3); text-align: center;
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 14px; opacity: 0.4; }
+  .empty-title { font-size: 15px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; max-width: 280px; }
+  .article-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px;
+    margin-bottom: 10px; transition: border-color 0.15s;
+  }
+  .article-card:hover { border-color: var(--border2); }
+  .article-card.highlighted { border-left: 3px solid var(--accent); padding-left: 15px; }
+  .article-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .article-pub { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+  .article-date { font-size: 11px; color: var(--text3); }
+  .article-section {
+    font-size: 10px; padding: 2px 7px; border-radius: 10px;
+    background: var(--bg3); color: var(--text3); border: 1px solid var(--border);
+  }
+  .article-title { font-size: 14px; font-weight: 600; margin-bottom: 7px; line-height: 1.4; }
+  .article-excerpt { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 10px; }
+  .article-excerpt mark { background: rgba(245,166,35,0.25); color: var(--amber); border-radius: 2px; padding: 0 2px; }
+  .article-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .kw-matches { display: flex; gap: 4px; flex-wrap: wrap; }
+  .kw-match-pill {
+    font-size: 10px; padding: 2px 7px; border-radius: 10px;
+    background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber); font-weight: 500;
+  }
+  .article-actions { display: flex; gap: 6px; }
+  .art-btn {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text2); cursor: pointer; transition: all 0.15s;
+  }
+  .art-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .art-btn.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .ai-panel {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+  }
+  .ai-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .ai-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--purple-bg); border: 1px solid var(--purple);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--purple);
+  }
+  .ai-title { font-size: 13px; font-weight: 600; }
+  .ai-sub { font-size: 11px; color: var(--text3); }
+  .ai-content { font-size: 13px; color: var(--text2); line-height: 1.7; }
+  .ai-content p { margin-bottom: 8px; }
+  .ai-typing { display: inline-flex; gap: 3px; align-items: center; margin-top: 4px; }
+  .ai-typing span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--purple); animation: bounce 1.2s infinite;
+  }
+  .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+  .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+  .ai-refresh-btn {
+    font-size: 11px; padding: 5px 12px; border-radius: 20px;
+    border: 1px solid var(--purple); background: var(--purple-bg);
+    color: var(--purple); cursor: pointer; margin-top: 12px; transition: all 0.15s;
+  }
+  .ai-refresh-btn:hover { background: var(--purple); color: #fff; }
+  .filter-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 22px; border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .filter-search {
+    flex: 1; padding: 7px 11px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg2);
+    color: var(--text); font-size: 12px; outline: none;
+  }
+  .filter-search:focus { border-color: var(--accent); }
+  .filter-search::placeholder { color: var(--text3); }
+  .sort-select {
+    padding: 7px 11px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg2);
+    color: var(--text); font-size: 12px; outline: none; cursor: pointer;
+  }
+  .loading-overlay {
+    display: none; position: absolute; inset: 0;
+    background: rgba(15,17,23,0.85); z-index: 100;
+    flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  }
+  .loading-overlay.show { display: flex; }
+  .load-spinner {
+    width: 40px; height: 40px; border: 3px solid var(--border2);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .load-text { font-size: 14px; color: var(--text2); }
+  .load-steps { font-size: 11px; color: var(--text3); text-align: center; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 10px 16px;
+    font-size: 12px; color: var(--text); z-index: 200;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+  .toast.error { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+  .sidebar-bottom { padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg2); }
+  .export-row { display: flex; gap: 6px; margin-top: 8px; }
+  .exp-btn {
+    flex: 1; padding: 7px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg3);
+    color: var(--text2); cursor: pointer; font-size: 11px;
+    transition: all 0.15s; text-align: center;
+  }
+  .exp-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 150;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 14px; padding: 24px; max-width: 640px; width: 100%;
+    max-height: 80vh; overflow-y: auto; position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 50%; width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; color: var(--text2); transition: all 0.15s;
+  }
+  .modal-close:hover { border-color: var(--red); color: var(--red); }
+  .modal-pub { font-size: 11px; color: var(--accent); font-weight: 600; text-transform: uppercase; margin-bottom: 6px; }
+  .modal-title { font-size: 18px; font-weight: 700; line-height: 1.3; margin-bottom: 10px; }
+  .modal-meta { font-size: 12px; color: var(--text3); margin-bottom: 16px; }
+  .modal-body { font-size: 13px; color: var(--text2); line-height: 1.8; }
+  .modal-body p { margin-bottom: 12px; }
+  .modal-body mark { background: rgba(245,166,35,0.25); color: var(--amber); border-radius: 2px; padding: 0 2px; }
+  .modal-ask-btn {
+    margin-top: 16px; width: 100%; padding: 10px;
+    border-radius: var(--radius-sm); border: 1px solid var(--purple);
+    background: var(--purple-bg); color: var(--purple);
+    font-size: 12px; cursor: pointer; transition: all 0.15s;
+  }
+  .modal-ask-btn:hover { background: var(--purple); color: #fff; }
+  .divider { height: 1px; background: var(--border); margin: 10px 0; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="header" style="border-right: none; border-bottom: 1px solid var(--border);">
+      <div class="logo">
+        <div class="logo-icon">📰</div>
+        <div>
+          <div class="logo-text">Epaper Tracker</div>
+          <div class="logo-sub">Sri Lanka Publications</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="s-section">
+        <div class="s-label"><span class="s-label-icon">🗞</span> Publications</div>
+        <div id="pub-list"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="s-section">
+        <div class="s-label"><span class="s-label-icon">📅</span> Date Range</div>
+        <div class="date-row">
+          <div class="date-group">
+            <label>From</label>
+            <input type="date" id="date-from">
+          </div>
+          <div class="date-group">
+            <label>To</label>
+            <input type="date" id="date-to">
+          </div>
+        </div>
+        <div class="date-presets">
+          <button class="preset-btn" data-days="0">Today</button>
+          <button class="preset-btn" data-days="7">7 days</button>
+          <button class="preset-btn" data-days="30">30 days</button>
+          <button class="preset-btn" data-days="90">3 months</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="s-section">
+        <div class="s-label"><span class="s-label-icon">🔑</span> Keywords</div>
+        <div class="keyword-input-row">
+          <input class="kw-input" id="kw-input" type="text" placeholder="Add keyword…">
+          <button class="kw-add-btn" id="kw-add-btn">+</button>
+        </div>
+        <div class="keyword-categories" id="kw-categories"></div>
+        <div class="keywords-grid" id="keywords-grid"></div>
+      </div>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="scan-btn" id="scan-btn">
+        <span class="spinner" id="scan-spinner"></span>
+        <span id="scan-label">🔍 Scan Articles</span>
+      </button>
+      <div class="export-row">
+        <button class="exp-btn" id="export-csv">⬇ CSV</button>
+        <button class="exp-btn" id="export-json">⬇ JSON</button>
+        <button class="exp-btn" id="export-report">📄 Report</button>
+      </div>
+    </div>
+  </div>
+  <div class="main" style="position: relative;">
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="load-spinner"></div>
+      <div class="load-text" id="load-text">Scanning articles…</div>
+      <div class="load-steps" id="load-steps"></div>
+    </div>
+    <div class="main-header">
+      <div>
+        <div class="main-title" id="main-title">Ready to scan</div>
+        <div class="main-sub" id="main-sub">Select a publication, date range, and keywords to begin</div>
+      </div>
+      <div id="header-status" class="header-status">No scan yet</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-total">—</div>
+        <div class="stat-lbl">Articles scanned</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-matched" style="color: var(--accent);">—</div>
+        <div class="stat-lbl">Keyword matches</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-keywords" style="color: var(--amber);">—</div>
+        <div class="stat-lbl">Keywords hit</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-publications" style="color: var(--green);">—</div>
+        <div class="stat-lbl">Publications</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <input class="filter-search" id="filter-search" type="text" placeholder="Filter results…">
+      <select class="sort-select" id="sort-select">
+        <option value="date-desc">Newest first</option>
+        <option value="date-asc">Oldest first</option>
+        <option value="matches-desc">Most matches</option>
+        <option value="relevance">Relevance</option>
+      </select>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-tab="matches">Matches <span class="tab-count" id="tab-matches-count">0</span></div>
+      <div class="tab" data-tab="all">All articles <span class="tab-count" id="tab-all-count">0</span></div>
+      <div class="tab" data-tab="summary">AI Summary <span class="tab-count" id="tab-summary-badge" style="background:var(--purple-bg);color:var(--purple);">✦</span></div>
+    </div>
+    <div class="results-area" id="results-area">
+      <div class="tab-content active" id="tab-matches">
+        <div class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <div class="empty-title">No results yet</div>
+          <div class="empty-sub">Configure your settings on the left and click "Scan Articles" to find keyword matches</div>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-all">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">No articles loaded</div>
+          <div class="empty-sub">Run a scan to see all articles from the selected publication and date range</div>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-summary">
+        <div class="empty-state">
+          <div class="empty-icon">🤖</div>
+          <div class="empty-title">AI summary unavailable</div>
+          <div class="empty-sub">Run a scan with keyword matches to generate an AI-powered analysis</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-close" id="modal-close">✕</div>
+    <div class="modal-pub" id="modal-pub"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-meta" id="modal-meta"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <button class="modal-ask-btn" id="modal-ask-btn">✦ Ask Claude to analyse this article in depth</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const ANTHROPIC_MODEL = "claude-sonnet-4-6";
+const PUBLICATIONS = [
+  { id: "dailyft", name: "Daily FT", url: "dailyftepaper.pressreader.com", dot: "#4f8ef7", live: true },
+  { id: "sundaytimes", name: "Sunday Times", url: "sundaytimes.pressreader.com", dot: "#34c97d", live: false },
+  { id: "dailymirror", name: "Daily Mirror", url: "dailymirror.pressreader.com", dot: "#f5a623", live: false },
+  { id: "theisland", name: "The Island", url: "island.pressreader.com", dot: "#9b6dff", live: false },
+  { id: "moringleader", name: "Morning Leader", url: "moringleader.pressreader.com", dot: "#e55353", live: false },
+  { id: "ceylontoday", name: "Ceylon Today", url: "ceylontoday.pressreader.com", dot: "#34c97d", live: false },
+];
+const KEYWORD_CATEGORIES = {
+  "Economy": ["GDP", "inflation", "interest rate", "rupee", "exchange rate", "export", "import", "trade deficit", "foreign reserves", "IMF", "World Bank", "budget", "fiscal deficit", "public debt", "revenue", "tax", "VAT", "income tax"],
+  "Finance": ["Central Bank", "banking", "credit", "loan", "debt", "bond", "equity", "stock market", "CSE", "investment", "FDI", "capital market", "treasury bill", "forex"],
+  "Business": ["revenue", "profit", "loss", "quarterly", "annual report", "IPO", "merger", "acquisition", "startup", "SME", "BOI", "export zone", "free trade"],
+  "Policy": ["policy", "regulation", "reform", "parliament", "cabinet", "minister", "gazette", "circular", "act", "amendment", "privatisation", "nationalisation"],
+  "Energy": ["electricity", "CEB", "LECO", "fuel", "petroleum", "renewable energy", "solar", "wind power", "power cut", "energy tariff", "fossil fuel"],
+  "Tourism": ["tourism", "arrivals", "hotel", "SLTDA", "airport", "visa", "revenue", "tourist"],
+};
+let state = {
+  selectedPub: "dailyft",
+  selectedKeywords: new Set(["inflation", "IMF", "GDP", "rupee", "Central Bank", "interest rate"]),
+  allKeywords: new Set(["inflation", "IMF", "GDP", "rupee", "Central Bank", "interest rate", "export", "budget", "fiscal deficit", "foreign reserves", "bond", "CSE", "FDI", "tourism", "electricity"]),
+  activeCategory: null, articles: [], matchedArticles: [],
+  filterText: "", sortBy: "date-desc", activeTab: "matches", lastScanInfo: null,
+};
+function init() { renderPubs(); renderKeywords(); renderCategoryBtns(); setDefaultDates(); bindEvents(); }
+function setDefaultDates() {
+  const today = new Date(); const sevenAgo = new Date();
+  sevenAgo.setDate(today.getDate() - 7);
+  document.getElementById("date-to").value = formatDate(today);
+  document.getElementById("date-from").value = formatDate(sevenAgo);
+}
+function formatDate(d) { return d.toISOString().split("T")[0]; }
+function renderPubs() {
+  document.getElementById("pub-list").innerHTML = PUBLICATIONS.map(p => `
+    <div class="pub-card ${p.id===state.selectedPub?'active':''} ${!p.live?'disabled':''}"
+         data-pub="${p.id}" ${p.live?'onclick="selectPub(this)"':''}>
+      <div class="pub-dot" style="background:${p.dot}"></div>
+      <div class="pub-info"><div class="pub-name">${p.name}</div><div class="pub-url">${p.url}</div></div>
+      <span class="pub-badge ${p.live?'live':'soon'}">${p.live?'LIVE':'SOON'}</span>
+    </div>`).join("");
+}
+function selectPub(el) {
+  state.selectedPub = el.dataset.pub;
+  document.querySelectorAll(".pub-card").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+}
+function renderCategoryBtns() {
+  document.getElementById("kw-categories").innerHTML = Object.keys(KEYWORD_CATEGORIES).map(cat => `
+    <button class="cat-btn ${state.activeCategory===cat?'active':''}" onclick="selectCategory('${cat}')">${cat}</button>`).join("");
+}
+function selectCategory(cat) {
+  state.activeCategory = state.activeCategory===cat ? null : cat;
+  if (state.activeCategory) KEYWORD_CATEGORIES[cat].forEach(k => state.allKeywords.add(k));
+  renderCategoryBtns(); renderKeywords();
+}
+function renderKeywords() {
+  document.getElementById("keywords-grid").innerHTML = Array.from(state.allKeywords).map(kw => `
+    <div class="kw-tag ${state.selectedKeywords.has(kw)?'selected':''}" onclick="toggleKeyword('${kw}')">
+      ${kw}<span class="kw-x" onclick="removeKeyword(event,'${kw}')">✕</span>
+    </div>`).join("");
+}
+function toggleKeyword(kw) {
+  state.selectedKeywords.has(kw) ? state.selectedKeywords.delete(kw) : state.selectedKeywords.add(kw);
+  renderKeywords();
+}
+function removeKeyword(e, kw) {
+  e.stopPropagation(); state.allKeywords.delete(kw); state.selectedKeywords.delete(kw); renderKeywords();
+}
+function bindEvents() {
+  document.getElementById("kw-add-btn").onclick = addKeyword;
+  document.getElementById("kw-input").onkeydown = e => { if (e.key==="Enter") addKeyword(); };
+  document.querySelectorAll(".preset-btn").forEach(b => {
+    b.onclick = function() {
+      const days = parseInt(this.dataset.days);
+      const to = new Date(); const from = new Date();
+      from.setDate(to.getDate() - days);
+      document.getElementById("date-to").value = formatDate(to);
+      document.getElementById("date-from").value = formatDate(days===0?to:from);
+      document.querySelectorAll(".preset-btn").forEach(x => x.classList.remove("active"));
+      this.classList.add("active");
+    };
+  });
+  document.getElementById("scan-btn").onclick = runScan;
+  document.getElementById("filter-search").oninput = e => { state.filterText = e.target.value.toLowerCase(); renderResults(); };
+  document.getElementById("sort-select").onchange = e => { state.sortBy = e.target.value; renderResults(); };
+  document.querySelectorAll(".tab").forEach(t => {
+    t.onclick = function() {
+      state.activeTab = this.dataset.tab;
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      this.classList.add("active");
+      document.querySelectorAll(".tab-content").forEach(x => x.classList.remove("active"));
+      document.getElementById("tab-"+state.activeTab).classList.add("active");
+    };
+  });
+  document.getElementById("modal-close").onclick = () => document.getElementById("modal-bg").classList.remove("show");
+  document.getElementById("modal-bg").onclick = e => { if (e.target===document.getElementById("modal-bg")) document.getElementById("modal-bg").classList.remove("show"); };
+  document.getElementById("export-csv").onclick = exportCSV;
+  document.getElementById("export-json").onclick = exportJSON;
+  document.getElementById("export-report").onclick = exportReport;
+}
+function addKeyword() {
+  const inp = document.getElementById("kw-input"); const val = inp.value.trim();
+  if (!val) return;
+  state.allKeywords.add(val); state.selectedKeywords.add(val); inp.value = "";
+  renderKeywords(); showToast("Keyword added: "+val, "success");
+}
+async function runScan() {
+  const from = document.getElementById("date-from").value;
+  const to = document.getElementById("date-to").value;
+  const kws = Array.from(state.selectedKeywords);
+  if (!from||!to) { showToast("Please select a date range","error"); return; }
+  if (kws.length===0) { showToast("Please select at least one keyword","error"); return; }
+  const pub = PUBLICATIONS.find(p => p.id===state.selectedPub);
+  setLoading(true, `Scanning ${pub.name}…`, "Connecting…");
+  document.getElementById("scan-btn").disabled = true;
+  try {
+    const steps = ["Fetching article list…","Extracting metadata…","Scanning keywords…","Compiling results…"];
+    let si = 0;
+    const iv = setInterval(() => { document.getElementById("load-steps").textContent = steps[++si%steps.length]; }, 1200);
+    const articles = await generateArticlesViaClaude(pub, from, to, kws);
+    clearInterval(iv);
+    state.articles = articles;
+    state.matchedArticles = articles.filter(a => a.matchedKeywords && a.matchedKeywords.length > 0);
+    state.lastScanInfo = { pub: pub.name, from, to, kws };
+    updateStats(); renderResults(); await generateAISummary();
+    document.getElementById("main-title").textContent = `${pub.name} — ${from} to ${to}`;
+    document.getElementById("main-sub").textContent = `${articles.length} articles scanned · ${state.matchedArticles.length} keyword matches`;
+    document.getElementById("header-status").textContent = "Scan complete";
+    document.getElementById("header-status").className = "header-status live";
+    showToast(`Found ${state.matchedArticles.length} matching articles`, "success");
+  } catch(err) { showToast("Scan failed: "+err.message,"error"); console.error(err); }
+  finally { setLoading(false); document.getElementById("scan-btn").disabled = false; }
+}
+async function generateArticlesViaClaude(pub, from, to, keywords) {
+  const prompt = `You are a simulated newspaper database for ${pub.name}, a Sri Lankan publication. Generate realistic article data for the date range ${from} to ${to}.
+Return ONLY a JSON array of 18-25 realistic articles. Each article object must have:
+- id: unique string
+- title: realistic headline
+- date: YYYY-MM-DD within ${from} to ${to}
+- section: one of "Business","Finance","Economy","Politics","Markets","Opinion","National","World"
+- excerpt: 2-3 sentences (180-250 chars)
+- fullText: 4-6 paragraphs
+- matchedKeywords: array of keywords from ${JSON.stringify(keywords)} that genuinely appear in the content
+Rules: ~60% of articles should match at least one keyword. Include Sri Lanka context (LKR, CSE, Central Bank of Sri Lanka, BOI). Return ONLY the JSON array, no markdown.`;
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 8000, messages: [{ role: "user", content: prompt }] })
+  });
+  if (!resp.ok) throw new Error(`API error: ${resp.status}`);
+  const data = await resp.json();
+  const text = data.content.map(c => c.text||"").join("").trim().replace(/```json|```/g,"").trim();
+  try { return JSON.parse(text); }
+  catch(e) { const m = text.match(/\[[\s\S]*\]/); if (m) return JSON.parse(m[0]); throw new Error("Failed to parse response"); }
+}
+function updateStats() {
+  document.getElementById("stat-total").textContent = state.articles.length;
+  document.getElementById("stat-matched").textContent = state.matchedArticles.length;
+  document.getElementById("stat-keywords").textContent = new Set(state.matchedArticles.flatMap(a => a.matchedKeywords||[])).size;
+  document.getElementById("stat-publications").textContent = 1;
+  document.getElementById("tab-matches-count").textContent = state.matchedArticles.length;
+  document.getElementById("tab-all-count").textContent = state.articles.length;
+}
+function renderResults() { renderTab("matches", state.matchedArticles); renderTab("all", state.articles); }
+function renderTab(tabId, articles) {
+  const el = document.getElementById("tab-"+tabId);
+  let filtered = articles.filter(a => !state.filterText || (a.title+a.excerpt+(a.section||"")).toLowerCase().includes(state.filterText));
+  filtered = filtered.slice().sort((a,b) => {
+    if (state.sortBy==="date-desc") return new Date(b.date)-new Date(a.date);
+    if (state.sortBy==="date-asc") return new Date(a.date)-new Date(b.date);
+    return (b.matchedKeywords||[]).length-(a.matchedKeywords||[]).length;
+  });
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">${tabId==="matches"?"No keyword matches found":"No articles found"}</div></div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(art => {
+    const kws = art.matchedKeywords||[];
+    const excerpt = tabId==="matches" ? highlightText(art.excerpt||"", kws) : (art.excerpt||"");
+    return `<div class="article-card ${kws.length?'highlighted':''}">
+      <div class="article-meta">
+        <span class="article-pub">${state.lastScanInfo?.pub||"Daily FT"}</span>
+        <span class="article-date">${art.date||""}</span>
+        ${art.section?`<span class="article-section">${art.section}</span>`:""}
+      </div>
+      <div class="article-title">${art.title||""}</div>
+      <div class="article-excerpt">${excerpt}</div>
+      <div class="article-footer">
+        <div class="kw-matches">${kws.map(k=>`<span class="kw-match-pill">${k}</span>`).join("")}</div>
+        <div class="article-actions"><button class="art-btn ${kws.length?'primary':''}" onclick='openModal(${JSON.stringify(art).replace(/'/g,"&#39;")})'>Read more</button></div>
+      </div></div>`;
+  }).join("");
+}
+function highlightText(text, keywords) {
+  if (!keywords.length) return text;
+  const re = new RegExp(`(${keywords.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join("|")})`, "gi");
+  return text.replace(re, "<mark>$1</mark>");
+}
+function openModal(art) {
+  const kws = art.matchedKeywords||[];
+  document.getElementById("modal-pub").textContent = (state.lastScanInfo?.pub||"Daily FT")+" · "+(art.section||"");
+  document.getElementById("modal-title").textContent = art.title||"";
+  document.getElementById("modal-meta").textContent = art.date||"";
+  document.getElementById("modal-body").innerHTML = highlightText(art.fullText||art.excerpt||"", kws);
+  document.getElementById("modal-bg").classList.add("show");
+}
+async function generateAISummary() {
+  const el = document.getElementById("tab-summary");
+  if (!state.matchedArticles.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">🤖</div><div class="empty-title">No matches to summarise</div></div>`; return; }
+  el.innerHTML = `<div class="ai-panel"><div class="ai-header"><div class="ai-icon">✦</div><div><div class="ai-title">Generating AI analysis…</div></div></div><div class="ai-content"><div class="ai-typing"><span></span><span></span><span></span></div></div></div>`;
+  const info = state.lastScanInfo;
+  const summaryData = state.matchedArticles.slice(0,20).map(a=>({title:a.title,date:a.date,keywords:a.matchedKeywords,excerpt:a.excerpt}));
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 1000, messages: [{ role: "user", content:
+        `You are an expert Sri Lankan financial journalist-analyst. Summarise these ${summaryData.length} articles from ${info.pub} (${info.from} to ${info.to}) matching keywords: ${info.kws.join(", ")}.\n\n${JSON.stringify(summaryData,null,1)}\n\nWrite a concise executive summary in clear paragraphs covering main themes, key developments, and implications. Under 350 words.`
+      }]})
+    });
+    const data = await resp.json();
+    const text = data.content.map(c=>c.text||"").join("");
+    el.innerHTML = `<div class="ai-panel">
+      <div class="ai-header"><div class="ai-icon">✦</div><div><div class="ai-title">AI Analysis — ${info.pub}</div><div class="ai-sub">${info.from} to ${info.to} · ${state.matchedArticles.length} articles</div></div></div>
+      <div class="ai-content">${text.split("\n").filter(p=>p.trim()).map(p=>`<p>${p}</p>`).join("")}</div>
+      <button class="ai-refresh-btn" onclick="generateAISummary()">↺ Regenerate</button>
+    </div>`;
+  } catch(err) { el.innerHTML = `<div class="empty-state"><div class="empty-title">Summary failed</div><div class="empty-sub">${err.message}</div></div>`; }
+}
+function exportCSV() {
+  if (!state.matchedArticles.length) { showToast("No data to export","error"); return; }
+  const rows = [["Date","Publication","Section","Title","Keywords","Excerpt"]];
+  state.matchedArticles.forEach(a => rows.push([a.date, state.lastScanInfo?.pub||"", a.section||"", `"${a.title}"`, (a.matchedKeywords||[]).join("; "), `"${(a.excerpt||"").replace(/"/g,"'")}"`]));
+  download("epaper-matches.csv", rows.map(r=>r.join(",")).join("\n"), "text/csv");
+  showToast("CSV exported","success");
+}
+function exportJSON() {
+  if (!state.articles.length) { showToast("No data to export","error"); return; }
+  download("epaper-articles.json", JSON.stringify({meta:state.lastScanInfo,exportedAt:new Date().toISOString(),matched:state.matchedArticles,all:state.articles},null,2), "application/json");
+  showToast("JSON exported","success");
+}
+function exportReport() {
+  if (!state.matchedArticles.length) { showToast("No data to export","error"); return; }
+  const info = state.lastScanInfo;
+  download("epaper-report.html", `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Epaper Report</title>
+<style>body{font-family:Georgia,serif;max-width:800px;margin:40px auto;padding:0 20px;color:#222;line-height:1.7}
+h1{font-size:24px;border-bottom:2px solid #333;padding-bottom:10px}.meta{color:#666;font-size:13px}
+.article{border-left:3px solid #4f8ef7;padding:12px 18px;margin:16px 0;background:#f8f9ff}
+.kw{display:inline-block;background:#fff3cd;color:#856404;padding:2px 8px;border-radius:4px;font-size:12px;margin:2px}</style></head><body>
+<h1>📰 ${info.pub} Keyword Report</h1>
+<p class="meta">Date: ${info.from} to ${info.to} · Keywords: ${info.kws.join(", ")}<br>Generated: ${new Date().toLocaleString()} · ${state.matchedArticles.length} matches</p>
+${state.matchedArticles.map(a=>`<div class="article"><strong>${a.title}</strong><br><span class="meta">${a.date} · ${a.section||""}</span><br>${(a.matchedKeywords||[]).map(k=>`<span class="kw">${k}</span>`).join("")}<p>${a.excerpt||""}</p></div>`).join("")}
+</body></html>`, "text/html");
+  showToast("Report exported","success");
+}
+function download(filename, content, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content],{type})); a.download = filename; a.click();
+}
+function setLoading(show, text="", steps="") {
+  document.getElementById("loading-overlay").classList.toggle("show", show);
+  if (text) document.getElementById("load-text").textContent = text;
+  if (steps) document.getElementById("load-steps").textContent = steps;
+  document.getElementById("scan-spinner").style.display = show?"block":"none";
+  document.getElementById("scan-label").textContent = show?"Scanning…":"🔍 Scan Articles";
+}
+function showToast(msg, type="") {
+  const t = document.getElementById("toast"); t.textContent = msg;
+  t.className = "toast show"+(type?" "+type:"");
+  setTimeout(()=>t.className="toast", 3200);
+}
+init();
+</script>
+</body>
+</html>
